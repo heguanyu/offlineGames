@@ -1,7 +1,7 @@
 ﻿// Semantic app version — the single source of truth, displayed on the hub.
 // Bump it whenever any cached file changes: it triggers a fresh re-download
 // of everything in ASSETS on the next online visit.
-const CACHE = 'offline-games-1.2.5';
+const CACHE = 'offline-games-1.2.7';
 
 // The heavy MEDIA (voice sprites + artwork + oversized vendor libs) lives HERE instead, versioned by
 // content and NOT wiped on a version bump — see the MEDIA list below. One shared bucket across the
@@ -297,7 +297,7 @@ self.addEventListener('activate', (e) => {
     caches.keys()
       // Keep the current version cache AND the content-versioned media bucket — carrying the artwork
       // and voice across the version bump untouched is the entire point of splitting them out.
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MEDIA_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE.replace(/[0-9.]+$/, '')) && k !== CACHE && k !== MEDIA_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -396,10 +396,14 @@ self.addEventListener('fetch', (e) => {
   // install would conclude it already had the new media and skip downloading it.
   try {
     const p = new URL(e.request.url).pathname;
-    if (p.startsWith('/api/') || p === '/assets.json') return;
+    if (p.includes('/api/') || p.endsWith('/assets.json') || p.endsWith('/health')) return;
   } catch {}
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
+    // The full hub, /mj/ and Panoply share CacheStorage. Never pick a stale module
+    // from another worker's cache while switching between these entry points.
+    caches.match(e.request, { cacheName: CACHE, ignoreSearch: true })
+      .then((hit) => hit || caches.match(e.request, { cacheName: MEDIA_CACHE, ignoreSearch: true }))
+      .then((hit) => {
       if (hit) return crossOriginIsolate(hit);
       return fetch(e.request).then((res) => {
         if (res.ok && new URL(e.request.url).origin === location.origin) {

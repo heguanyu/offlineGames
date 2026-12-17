@@ -47,14 +47,15 @@ if (!TABLE_GAMES.length) TABLE_GAMES.push('tianjin');
 const seatsOf = (gameType) => (GAMES[gameType] || GAMES.tianjin).seats;
 
 const PORT = process.env.PORT || 18012;
-const ALLOWED = (process.env.ALLOWED_ORIGINS ||
-  'https://heguanyu.github.io,https://offlinegames.azurewebsites.net,http://localhost:18012,http://127.0.0.1:18012,http://localhost:8137')
+const STANDALONE = path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
+const ALLOWED = (process.env.OFFLINEGAMES_ALLOWED_ORIGINS || (STANDALONE && process.env.ALLOWED_ORIGINS) ||
+  'https://panoply.azurewebsites.net,https://heguanyu.github.io,https://offlinegames.azurewebsites.net,http://localhost:18012,http://127.0.0.1:18012,http://localhost:8137')
   .split(',').map((s) => s.trim());
 
 // The static site root. The server lives at <root>/server/index.js, so the publishable site
 // (index.html, games/, icons/, shared/, sw.js …) sits one level up — true both for
 // a local checkout and for the staged Azure package. Override with STATIC_ROOT if needed.
-const STATIC_ROOT = process.env.STATIC_ROOT || fileURLToPath(new URL('..', import.meta.url));
+const STATIC_ROOT = process.env.OFFLINEGAMES_STATIC_ROOT || (STANDALONE && process.env.STATIC_ROOT) || fileURLToPath(new URL('..', import.meta.url));
 
 const TABLES = TABLE_GAMES.length;
 const WIND = ['东', '南', '西', '北']; // mahjong seat → 风; poker games carry no wind (the client ignores it)
@@ -389,8 +390,8 @@ async function serveStatic(req, res) {
 }
 
 // ---- HTTP + WebSocket -----------------------------------------------------
-const server = http.createServer((req, res) => {
-  if (req.url === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('mahjong-online ok'); return; }
+export const server = http.createServer((req, res) => {
+  if (req.url.split('?')[0] === '/health') { res.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }); res.end(req.method === 'HEAD' ? undefined : 'mahjong-online ok'); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
   serveStatic(req, res);
 });
@@ -467,4 +468,4 @@ wss.on('close', () => clearInterval(fsSweep));
 // restart/redeploy) so the resumed game starts from the most recent round.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flushState(); process.exit(0); });
 
-server.listen(PORT, () => console.log(`mahjong-online lobby + site listening on :${PORT} (static root ${ROOT})`));
+if (STANDALONE) server.listen(PORT, () => console.log(`mahjong-online lobby + site listening on :${PORT} (static root ${ROOT})`));

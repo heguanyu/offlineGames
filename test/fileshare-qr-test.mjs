@@ -28,7 +28,7 @@ function toImage(g, scale = 8, margin = 4) {
 const payloads = [
   'http://a/#xYz9',                                                       // v1
   'http://localhost:8090/fileshare/#r=ZZ99QQ11X',                         // v3
-  'https://offlinegames.azurewebsites.net/fileshare/#r=AB37KP9QZ',        // v4 (real Azure URL)
+  'https://panoply.azurewebsites.net/offline-games/fileshare/#r=AB37KP9QZ',        // v4 (real Azure URL)
   'https://heguanyu.github.io/offlineGames/fileshare/#r=QW3RTY7UP',       // v4 (real Pages URL)
 ];
 

@@ -21,7 +21,7 @@ export class Signaling extends EventTarget {
   _open() {
     // Drop any prior socket cleanly first, so a forced reconnect() can't leave the old one's
     // onclose scheduling a duplicate retry alongside the fresh connection.
-    if (this.ws) { try { this.ws.onclose = null; this.ws.onerror = null; this.ws.close(); } catch {} }
+    if (this.ws) { try { this.ws.onopen = this.ws.onmessage = this.ws.onclose = this.ws.onerror = null; this.ws.close(); } catch {} }
     clearTimeout(this.retry);
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => this.dispatchEvent(new Event('open'));

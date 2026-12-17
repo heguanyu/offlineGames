@@ -71,7 +71,7 @@ ok(JSON.stringify(before) === JSON.stringify(after),
 // ---- sw.js wiring --------------------------------------------------------------------------------
 console.log('service worker');
 ok(/k !== CACHE && k !== MEDIA_CACHE/.test(sw), 'activate keeps the media bucket across a version bump');
-ok(/p === '\/assets\.json'/.test(sw), 'the manifest itself is never served from cache');
+ok(/p\.endsWith\('\/assets\.json'\)/.test(sw), 'the manifest itself is never served from cache, including nested mounts');
 ok(/const MEDIA_CACHE = 'offline-games-media'/.test(sw), 'the media bucket has a version-independent name');
 
 // ---- the two-phase install, run in a fake worker scope --------------------------------------------

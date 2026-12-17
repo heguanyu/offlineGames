@@ -15,13 +15,14 @@ function showView(name) { for (const v of VIEWS) $('view-' + v).hidden = v !== n
 
 // Don't let app-nav.js's background SW-update reload the page while a share session is live — that
 // would drop the pairing / interrupt a transfer (this page has none of the generic "busy" markers).
-window.appBusy = () => !!(link || session);
+window.appBusy = () => !!(link || session || createTimer || !$('view-host').hidden);
 
 const sig = new Signaling();
 let link = null;          // PeerLink once paired
 let joining = false;      // a join is in flight (blocks duplicate submits until peer/error)
 let myRoom = null;        // code we're hosting
 let pendingJoin = null;   // code to auto-join once the socket opens
+let createTimer = null;   // one pending host request, including time spent reconnecting
 let session = null;       // { room, role, token, relay } — the live pairing; survives signaling reconnects
 let lastRepair = 0;       // debounce fs-repair so a flapping RTC link can't spam the server
 let rtcFails = 0;         // consecutive P2P attempts that never connected (this session)
@@ -115,6 +116,7 @@ sig.addEventListener('open', () => {
   // background drop doesn't end the share — the server rebuilds the link if both peers are back.
   if (session) sig.resume(session.room, session.role, session.token);
   else if (pendingJoin) { sig.join(pendingJoin); pendingJoin = null; }
+  else if (createTimer) sendCreate();
 });
 sig.addEventListener('close', () => setConn('off'));
 
@@ -135,7 +137,12 @@ function verifyLive() {
 }
 
 // ---- pairing: signaling events -------------------------------------------
-sig.addEventListener('fs-created', (e) => { myRoom = e.detail.room; showHost(myRoom); });
+sig.addEventListener('fs-created', (e) => {
+  if (!createTimer) return;
+  resetCreate();
+  myRoom = e.detail.room;
+  showHost(myRoom);
+});
 sig.addEventListener('fs-peer', (e) => establishLink(e.detail));
 sig.addEventListener('fs-error', (e) => onPairError(e.detail.code));
 sig.addEventListener('fs-peer-gone', () => onPeerGone());
@@ -159,6 +166,7 @@ function onPairError(code) {
   if (link) return; // already paired — ignore a stray/late error (e.g. a duplicate join racing in)
   joining = false;  // let the user retry
   const msg = PAIR_ERR[code] || '配对失败';
+  if (createTimer) { resetCreate(msg + '，点击重试'); return; }
   if (!$('view-code').hidden) { const el = $('code-error'); el.textContent = msg; el.hidden = false; }
   else if (!$('view-host').hidden && code === 'expired') { myRoom = null; $('host-status').textContent = msg; }
   else { showView('landing'); }
@@ -625,10 +633,34 @@ dz.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.
 $('disconnect').addEventListener('click', () => { sig.leave(); session = null; keepAwake(false); if (link) { link.close(); link = null; } showView('landing'); });
 
 // ---- landing buttons ------------------------------------------------------
-$('btn-host').addEventListener('click', () => { if (sig.ws && sig.ws.readyState === WebSocket.OPEN) sig.create(); });
+const hostButton = $('btn-host');
+const createLabel = hostButton.textContent;
+function resetCreate(label = createLabel) {
+  clearTimeout(createTimer);
+  createTimer = null;
+  hostButton.textContent = label;
+  hostButton.disabled = $('btn-code').disabled = $('btn-scan').disabled = false;
+}
+function sendCreate() {
+  hostButton.textContent = '正在创建共享…';
+  sig.create();
+}
+hostButton.addEventListener('click', () => {
+  if (createTimer) return;
+  hostButton.disabled = $('btn-code').disabled = $('btn-scan').disabled = true;
+  createTimer = setTimeout(() => {
+    resetCreate('连接超时，点击重试');
+    sig.reconnect();
+  }, 12000);
+  if (sig.ws?.readyState === WebSocket.OPEN) sendCreate();
+  else {
+    hostButton.textContent = '正在连接，连上后自动创建…';
+    if (sig.ws?.readyState !== WebSocket.CONNECTING) sig.reconnect();
+  }
+});
 $('btn-code').addEventListener('click', () => { $('code-error').hidden = true; clearCode(); showView('code'); setTimeout(() => boxes[0] && boxes[0].focus(), 50); });
 $('host-cancel').addEventListener('click', () => { sig.leave(); myRoom = null; session = null; keepAwake(false); showView('landing'); });
-$('code-back').addEventListener('click', () => showView('landing'));
+$('code-back').addEventListener('click', () => { pendingJoin = null; joining = false; showView('landing'); });
 $('code-join').addEventListener('click', submitCode);
 
 function submitCode() {
@@ -738,7 +770,10 @@ function boot() {
   }
 }
 addEventListener('online', () => { if (!$('view-offline').hidden) { showView('landing'); sig.connect(); } });
-addEventListener('offline', () => { if ($('view-landing').hidden === false || $('view-host').hidden === false) showView('offline'); });
+addEventListener('offline', () => {
+  if (createTimer) resetCreate();
+  if (!$('view-landing').hidden || !$('view-host').hidden) showView('offline');
+});
 boot();
 
 // ---- theme picker (shared/theme.js) ----

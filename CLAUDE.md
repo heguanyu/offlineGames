@@ -14,13 +14,17 @@ The WebSocket backend host is defined in ONE place: `games/mahjong-common-online
 (`ONLINE_SERVER` + `serverUrl()`). Every online client imports `serverUrl()` from it — the lobby
 (`mahjong-common-online/lobby.js`) and each game page (`mahjong-tianjin/main.js`,
 `guobiao/main.js`, `doudizhu/main.js`). **Do NOT hardcode the backend host (`wss://…azurewebsites.net`) anywhere else.**
-To move the backend to a new host/region, change only that constant. The server's matching CORS
-allowlist is `ALLOWED` in `server/index.js` (env `ALLOWED_ORIGINS`) — update it there in tandem.
+The production socket uses `ONLINE_SERVER` + `ONLINE_PATH`, including clients on the old host. The server's matching CORS
+allowlist is `ALLOWED` in `server/index.js` (env `OFFLINEGAMES_ALLOWED_ORIGINS`, or `ALLOWED_ORIGINS` when standalone).
 
-Current backend: `offlinegames.azurewebsites.net` (Azure App Service, West Central US, resource
-group `offlineGamesRg`). Deploy: `tools/deploy-azure.ps1` from this machine (needs `az login`).
+Current backend: `panoply.azurewebsites.net/offline-games/` (Azure App Service, West Central US,
+resource group `panoplyRg`). Panoply stages this checkout under `offline-games/` and mounts its
+HTTP + WebSocket handlers inside the existing Panoply Node process. Games keep their own persistent
+`/home/data/mahjong.db`; Panoply auth remains in `/home/data/panoply.db`. The old hostname remains
+allowed for compatibility. `tools/deploy-azure.ps1` delegates to the sibling Panoply deployment;
+`-PrepareOnly` builds the combined archive without publishing. Both checkouts are required.
 
-**Runtime is pinned to `NODE|22-lts` (the deploy script enforces it).** `better-sqlite3@11` ships NO
+**Keep the Azure runtime pinned to `NODE|22-lts`.** `better-sqlite3@11` ships NO
 prebuilt for Node 24 (ABI 137), so on Node 24 Oryx recompiles it from C++ (node-gyp) on EVERY deploy
 — slow and it wedges Kudu on the B1 instance. Node 22 (ABI 127) has a prebuilt → `npm install` just
 downloads it → fast, reliable deploys. SQLite's file format is version-independent so the DB carries

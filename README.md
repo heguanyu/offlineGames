@@ -137,8 +137,13 @@ backend (there is no CI/CD):
 
 1. Bump the sw.js CACHE version, push to main, then run
    `tools/deploy-azure.ps1` (needs `az login`) — it stages the site + server
-   and zip-deploys to `offlinegames.azurewebsites.net` with a server-side
-   dependency build.
+   together with the sibling `../panoply` checkout and deploys to
+   `https://panoply.azurewebsites.net/offline-games/` with a server-side dependency build.
+   Panoply keeps its existing site and APIs; games and file sharing use the `/offline-games/`
+   WebSocket endpoint. Both checkouts and Python 3 are required. Add `-PrepareOnly` to inspect the combined ZIP.
+   The one-time cutover backed up and migrated the game database. Routine releases only target
+   Panoply. Keep the old hostname running for installed clients to update from their original
+   origin. Its stateless gateway forwards HTTP and legacy WebSockets to Panoply.
 2. On the iPad, open the URL in Safari **once while online** — this
    lets the service worker download and cache everything.
 3. Share button → **Add to Home Screen**.
