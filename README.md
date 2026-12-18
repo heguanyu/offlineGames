@@ -142,8 +142,8 @@ backend (there is no CI/CD):
    Panoply keeps its existing site and APIs; games and file sharing use the `/offline-games/`
    WebSocket endpoint. Both checkouts and Python 3 are required. Add `-PrepareOnly` to inspect the combined ZIP.
    The one-time cutover backed up and migrated the game database. Routine releases only target
-   Panoply. Keep the old hostname running for installed clients to update from their original
-   origin. Its stateless gateway forwards HTTP and legacy WebSockets to Panoply.
+   Panoply. The old forwarding site is retired. Install from the Panoply URL to receive updates.
+   Browser-local saves and player IDs stay on their original origin.
 2. On the iPad, open the URL in Safari **once while online** — this
    lets the service worker download and cache everything.
 3. Share button → **Add to Home Screen**.
