@@ -21,6 +21,8 @@
 // (≈46 bits), a 2-peer lock, a short unclaimed TTL, a per-slot resume token, and a per-IP join
 // rate-limit.
 
+import { randomInt } from 'node:crypto';
+
 // 9-char id from a case-insensitive alphanumeric alphabet (A–Z 0–9). 36^9 ≈ 1.0e14 ≈ 46 bits.
 // Normalized to uppercase everywhere; the client displays it grouped 3-3-3 (AB3-7KP-9QZ) but the
 // dashes are cosmetic — only the 9 chars are significant.
@@ -54,14 +56,14 @@ function newCode() {
   let c;
   do {
     c = '';
-    for (let i = 0; i < CODE_LEN; i++) c += ALPHABET[(Math.random() * ALPHABET.length) | 0];
+    for (let i = 0; i < CODE_LEN; i++) c += ALPHABET[randomInt(ALPHABET.length)];
   } while (rooms.has(c)); // astronomically unlikely, but never collide a live room
   return c;
 }
 
 function newToken() {
   let t = '';
-  for (let i = 0; i < TOKEN_LEN; i++) t += ALPHABET[(Math.random() * ALPHABET.length) | 0];
+  for (let i = 0; i < TOKEN_LEN; i++) t += ALPHABET[randomInt(ALPHABET.length)];
   return t;
 }
 

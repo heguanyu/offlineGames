@@ -398,6 +398,7 @@ export const server = http.createServer((req, res) => {
 
 const localhostOrigin = (o) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 const wss = new WebSocketServer({
+  maxPayload: 1024 * 1024,   // open to anyone, and no message comes near this (the default is 100 MB)
   server,
   verifyClient: ({ origin }, cb) => cb(!origin || ALLOWED.includes(origin) || localhostOrigin(origin), 403, 'origin not allowed'),
 });
@@ -405,8 +406,8 @@ const wss = new WebSocketServer({
 wss.on('connection', (ws, req) => {
   const id = nextId++;
   // Remote ip for the file-share join rate-limit. Behind Azure's proxy the real client is in
-  // x-forwarded-for; fall back to the socket address for local/dev.
-  const ip = (req && (String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress)) || 'unknown';
+  // the LAST x-forwarded-for entry (a caller can send earlier ones); fall back to the socket address for local/dev.
+  const ip = (req && (String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket?.remoteAddress)) || 'unknown';
   const client = { ws, id, uid: null, name: '', spectate: null, game: TABLE_GAMES[0], ip };
   clients.set(id, client);
   ws.isAlive = true;
