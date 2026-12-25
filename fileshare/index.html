@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hans" data-theme-scope="fileshare" data-theme-default="midnight">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>文件共享助手</title>
@@ -17,7 +18,7 @@
 </head>
 <body>
   <header id="bar">
-    <a class="back" href="../" onclick="event.preventDefault(); location.replace('../')" aria-label="返回">‹ 返回</a>
+    <a class="back" href="../" aria-label="返回">‹ 返回</a>
     <h1>文件共享助手</h1>
     <button id="btn-theme" class="bar-btn" type="button" aria-label="主题">🎨</button>
     <span id="conn" class="conn connecting" title="连接中…"></span>
