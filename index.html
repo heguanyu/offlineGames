@@ -8,8 +8,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="./app-nav.js"></script>
 <script src="./shared/theme.js"></script>
-<link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="icon" href="./icons/icon-180.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png?v=2">
+<link rel="icon" href="./icons/icon-32.png" sizes="32x32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1a1a2e">
@@ -137,8 +137,10 @@
     background: var(--panel); border-right: 1px solid var(--border);
     padding: max(18px, env(safe-area-inset-top)) 12px 16px;
   }
-  #sidebar .brand { margin: 0 6px 18px; }
-  #sidebar h1 { font-size: 1.2rem; }
+  #sidebar .brand { display: flex; align-items: center; gap: 10px; margin: 0 6px 18px; }
+  #sidebar .brand img { border-radius: 24%; }
+  #sidebar h1 { margin: 0; font-size: 1.2rem; line-height: 1.1; }
+  #sidebar h1:lang(en) { font-size: 1.05rem; }
   .tabs { display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .tab-btn {
     display: flex; align-items: center; gap: 10px; width: 100%;
@@ -186,7 +188,8 @@
   /* phones: slim icon rail + tighter cards */
   @media (max-width: 600px) {
     #sidebar { width: 76px; padding: max(12px, env(safe-area-inset-top)) 6px 12px; }
-    #sidebar .brand { display: none; }
+    #sidebar .brand { justify-content: center; margin-bottom: 12px; }
+    #sidebar h1 { display: none; }
     .tab-btn { flex-direction: column; gap: 3px; font-size: 0.62rem; padding: 9px 4px; text-align: center; }
     .tab-btn .tico { font-size: 1.4rem; }
     #content { padding: 14px 12px 30px; }
@@ -211,7 +214,10 @@
     <div id="theme-mount"></div>
   </div>
   <aside id="sidebar">
-    <div class="brand"><h1 data-i18n="title">离线游戏</h1></div>
+    <div class="brand">
+      <img src="./icons/icon-180.png" width="40" height="40" alt="">
+      <h1 data-i18n="title">离线游戏</h1>
+    </div>
     <div class="tabs">
       <button class="tab-btn" type="button" data-tab="daily"><span class="tico">🧰</span><span data-i18n="nav-daily">日常工具</span></button>
       <button class="tab-btn" type="button" data-tab="card"><span class="tico">🀄</span><span data-i18n="nav-card">牌类游戏</span></button>

@@ -1,72 +1,62 @@
-<!doctype html><html><head>
+<!doctype html>
+<html lang="en">
+<head>
   <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta charset="utf-8"><style>
-  html,body{margin:0;padding:0;background:transparent}
-  #wrap{width:100vw;height:100vh}
-  svg{display:block;width:100%;height:100%}
-</style></head><body>
-<div id="wrap">
-<svg id="ic" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <meta charset="utf-8">
+  <title>Offline Games — controller cat</title>
+  <style>
+    body { margin: 0; }
+    svg { display: block; width: 100vw; height: 100vh; }
+    @media (max-width: 48px) {
+      .detail { display: none; }
+    }
+  </style>
+</head>
+<body>
+<svg id="ic" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Offline Games">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0%" stop-color="#26264a"/>
-      <stop offset="100%" stop-color="#14141f"/>
-    </radialGradient>
-    <linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fbf7ee"/><stop offset="100%" stop-color="#ece1c8"/>
+    <linearGradient id="sky" x2=".35" y2="1">
+      <stop stop-color="#619cff"/>
+      <stop offset=".55" stop-color="#495aff"/>
+      <stop offset="1" stop-color="#4930db"/>
     </linearGradient>
-    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eef1f6"/>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop offset=".4" stop-color="#fffefa"/>
+      <stop offset="1" stop-color="#dfe9ff"/>
     </linearGradient>
-    <radialGradient id="felt" cx="42%" cy="36%" r="80%">
-      <stop offset="0%" stop-color="#3aa065"/><stop offset="100%" stop-color="#1e6b40"/>
-    </radialGradient>
-    <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7d97ff"/><stop offset="100%" stop-color="#4a63d8"/>
-    </linearGradient>
-    <radialGradient id="ball8" cx="38%" cy="34%" r="80%">
-      <stop offset="0%" stop-color="#3a3a46"/><stop offset="60%" stop-color="#17171d"/><stop offset="100%" stop-color="#0c0c11"/>
-    </radialGradient>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#000" flood-opacity="0.38"/>
-    </filter>
+    <path id="pad" d="M69 310 Q73 263 99 136 Q105 97 140 117 L210 159 Q256 155 302 159 L372 117 Q407 97 413 136 Q439 263 443 310 C451 387 392 408 348 366 L315 332 Q256 321 197 332 L164 366 C120 408 61 387 69 310Z"/>
+    <path id="cross" d="M-10 -46 H10 Q18 -46 18 -38 V-18 H38 Q46 -18 46 -10 V10 Q46 18 38 18 H18 V38 Q18 46 10 46 H-10 Q-18 46 -18 38 V18 H-38 Q-46 18 -46 10 V-10 Q-46 -18 -38 -18 H-18 V-38 Q-18 -46 -10 -46Z"/>
+    <path id="spark" d="M0 -32 C5 -9 9 -5 29 0 C9 5 5 9 0 32 C-5 9 -9 5 -29 0 C-9 -5 -5 -9 0 -32"/>
   </defs>
-
-  <!-- background -->
-  <rect width="512" height="512" fill="url(#bg)"/>
-
-  <!-- four game tiles (2x2). M=56 gap=28 size=186 -->
-  <g filter="url(#sh)">
-    <!-- ① mahjong tile: ivory with red 中 -->
-    <g>
-      <rect x="56" y="56" width="186" height="186" rx="36" fill="url(#ivory)" stroke="#d8cba8" stroke-width="2"/>
-      <text x="149" y="154" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="132" font-weight="800" fill="#d0344f" text-anchor="middle" dominant-baseline="central">中</text>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g class="detail">
+    <use href="#spark" fill="#ffdf57" transform="translate(268 82)"/>
+    <use href="#spark" fill="#fff" transform="translate(126 89) scale(.52)"/>
+    <use href="#spark" fill="#ffdf57" transform="translate(319 410) scale(.9)"/>
+  </g>
+  <g transform="translate(-8 -4) rotate(-9 256 256)">
+    <g stroke="#17205b" stroke-width="17" stroke-linejoin="round">
+      <use href="#pad" fill="#282090" opacity=".46" transform="translate(0 37)"/>
+      <use href="#pad" fill="#849bff" stroke-width="11" transform="translate(0 25)"/>
+      <use href="#pad" fill="#849bff" stroke="none" transform="translate(0 14)"/>
+      <use href="#pad" fill="url(#shell)" stroke-width="14"/>
     </g>
-
-    <!-- ② cards: white with heart + spade suits -->
-    <g>
-      <rect x="270" y="56" width="186" height="186" rx="36" fill="url(#white)"/>
-      <text x="345" y="140" font-family="'Segoe UI Symbol','Arial',sans-serif" font-size="112" fill="#e23a4e" text-anchor="middle" dominant-baseline="central">&#9829;</text>
-      <text x="392" y="188" font-family="'Segoe UI Symbol','Arial',sans-serif" font-size="72" fill="#26263a" text-anchor="middle" dominant-baseline="central">&#9824;</text>
+    <path d="M121 191 L128 152 Q129 147 135 150 L175 175 Q145 175 121 191 M391 191 L384 152 Q383 147 377 150 L337 175 Q367 175 391 191" fill="#ff8798"/>
+    <g transform="translate(161 252)">
+      <use href="#cross" fill="#121946" y="5"/>
+      <use href="#cross" fill="#293475"/>
     </g>
-
-    <!-- ③ pool: felt-green tile with the 8-ball -->
-    <g>
-      <rect x="56" y="270" width="186" height="186" rx="36" fill="url(#felt)"/>
-      <circle cx="149" cy="363" r="62" fill="url(#ball8)"/>
-      <circle cx="149" cy="363" r="30" fill="#ffffff"/>
-      <text x="149" y="365" font-family="'Arial Black','Arial',sans-serif" font-size="42" font-weight="900" fill="#14141a" text-anchor="middle" dominant-baseline="central">8</text>
-      <ellipse cx="128" cy="338" rx="20" ry="12" fill="#ffffff" opacity="0.18"/>
+    <g stroke="#17205b" stroke-width="9">
+      <circle cx="328" cy="270" r="22" fill="#ff5578"/>
+      <circle cx="377" cy="234" r="22" fill="#ffce39"/>
     </g>
-
-    <!-- ④ future / small games: game controller -->
-    <g>
-      <rect x="270" y="270" width="186" height="186" rx="36" fill="url(#pad)"/>
-      <g transform="translate(303,303) scale(5)" fill="#ffffff">
-        <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-      </g>
+    <g fill="#fff" opacity=".8" class="detail">
+      <circle cx="322" cy="264" r="5"/>
+      <circle cx="371" cy="228" r="5"/>
     </g>
+    <path d="M228 269 C231 281 249 282 256 268 C263 282 281 281 284 269" stroke="#17205b" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="detail" transform="translate(0 -12)" d="M249 244 H263 Q272 244 267 252 L260 260 Q256 265 252 260 L245 252 Q240 244 249 244" fill="#17205b"/>
   </g>
 </svg>
-</div>
-</body></html>
+</body>
+</html>

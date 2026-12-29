@@ -23,8 +23,7 @@ await new Promise((r) => server.listen(PORT, r));
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: 'new' });
 try {
   const page = await browser.newPage();
-  // The expected labels below are the English set (Nintendo DS / Controller Test), so pin the hub to
-  // English before it boots (the mahjong cards have no en override, so they stay Chinese — as listed).
+  // Pin the language before the hub renders the card labels.
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem('hub-lang', 'en'); } catch {} });
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle0' });
 
@@ -32,10 +31,22 @@ try {
   if (!/^v\d+\.\d+\.\d+ · $/.test(version)) throw new Error(`bad version display: "${version}"`);
   console.log('version shown:', version.replace(' · ', ''));
 
-  const cards = await page.$$eval('.card', (els) => els.map((e) => e.textContent.trim()));
+  const cards = await page.$$eval('.card [data-i18n]', (els) => els.map((e) => e.textContent.trim()));
   console.log('cards:', cards.join(' | '));
-  for (const expected of ['GBA · mGBA', 'GBA · VBA-M', 'Nintendo DS', 'Tianjin Mahjong', 'Guobiao (MCR)', 'Guobiao (no minimum)', 'Controller Test']) {
-    if (!cards.some((c) => c.includes(expected))) throw new Error(`missing card: ${expected}`);
+  for (const expected of ['File Sharing', 'Tianjin Mahjong', 'Guobiao (MCR)', 'Guobiao (no minimum)',
+    'Tianjin Mahjong · Online', 'Guobiao (MCR) · Online', 'Guobiao (no min) · Online',
+    'Dou Dizhu', 'Guandan', 'Dou Dizhu · Online', '8-Ball Pool', 'Snooker']) {
+    if (!cards.includes(expected)) throw new Error(`missing card: ${expected}`);
+  }
+
+  for (const width of [1024, 390]) {
+    await page.setViewport({ width, height: 768 });
+    const visible = await page.$eval('#sidebar .brand img', async (img) => {
+      await img.decode();
+      const rect = img.getBoundingClientRect();
+      return rect.width > 0 && rect.width === rect.height && rect.right <= img.closest('aside').getBoundingClientRect().right;
+    });
+    if (!visible) throw new Error(`sidebar logo missing or clipped at width ${width}`);
   }
 
   console.log('HUB E2E PASS');

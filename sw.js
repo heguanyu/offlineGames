@@ -1,7 +1,7 @@
 ﻿// Semantic app version — the single source of truth, displayed on the hub.
 // Bump it whenever any cached file changes: it triggers a fresh re-download
 // of everything in ASSETS on the next online visit.
-const CACHE = 'offline-games-1.2.8';
+const CACHE = 'offline-games-1.2.9';
 
 // The heavy MEDIA (voice sprites + artwork + oversized vendor libs) lives HERE instead, versioned by
 // content and NOT wiped on a version bump — see the MEDIA list below. One shared bucket across the
@@ -16,7 +16,9 @@ const ASSETS = [
   './sw.js', // cached so the hub can read the version offline
   './app-nav.js', // history-replace navigation (kills iOS edge-swipe back/forward) — on every page
   './manifest.webmanifest',
+  './icons/icon-32.png',
   './icons/icon-180.png',
+  './icons/icon-192.png',
   // 文件共享助手 — Tools card: WebRTC device-to-device file transfer (PC ↔ iPad). Needs the server
   // to PAIR (signaling) but transfers peer-to-peer; cached so the page shell loads offline (it then
   // shows its "needs network" notice). server-url.js is already cached above (online lobby).
